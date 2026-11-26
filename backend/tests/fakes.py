@@ -35,3 +35,24 @@ def make_settings(tmp_path):
 
     defaults = {name: field.default for name, field in Settings.model_fields.items()}
     return Settings(_env_file=None, **{**defaults, "db_path": tmp_path / "t.db"})
+
+
+class FakeReranker:
+    """Scores by shared words with the question, plus a small bonus for newer visits.
+
+    Records what it was given so tests can check the executor's candidate pool.
+    """
+
+    name = "fake-reranker"
+
+    def __init__(self):
+        self.calls = []
+
+    def score(self, question, candidates, now, tz):
+        self.calls.append((question, list(candidates), now, tz))
+        qwords = set(re.findall(r"[a-z0-9]+", question.lower()))
+        out = []
+        for c in candidates:
+            words = set(re.findall(r"[a-z0-9]+", f"{c.title} {c.query or ''}".lower()))
+            out.append(len(qwords & words) + c.visit_time_ms / 1e15)
+        return out

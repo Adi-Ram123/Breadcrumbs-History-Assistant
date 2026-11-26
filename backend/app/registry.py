@@ -2,7 +2,7 @@
 
 from importlib import import_module
 
-from app.ports import AnswerWriter, Embedder, Parser
+from app.ports import AnswerWriter, Embedder, Parser, Reranker
 from app.stubs import MiniLMEmbedder, StubParser, TemplateAnswerWriter
 
 ML_PARSERS = {
@@ -35,3 +35,9 @@ def build_answer_writer(llm_mode: str) -> AnswerWriter:
     if llm_mode == "off":
         return TemplateAnswerWriter()
     return _load("breadcrumbs_ml.runtime.answer_writer:LLMAnswerWriter")(mode=llm_mode)
+
+
+def build_reranker(name: str) -> Reranker | None:
+    if name in ("", "off"):
+        return None
+    return _load("breadcrumbs_ml.runtime.reranker:load_reranker")(name)
