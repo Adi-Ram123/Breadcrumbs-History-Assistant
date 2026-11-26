@@ -38,14 +38,18 @@ flowchart LR
 | --- | --- | --- |
 | 1 | BM25 (k1 = 1.2, b = 0.75) | **Baseline.** Strong keyword search, a stronger version of the literal matching in Chrome's standard history search |
 | 2 | all-MiniLM-L6-v2, off the shelf | The embedder the Breadcrumbs app uses today |
-| 3 | bge bi-encoder, off the shelf | Dense retrieval without training |
-| 4 | bge bi-encoder, fine-tuned on the rewritten questions | **The method under test** (3 seeds) |
+| 3 | First-stage bi-encoder, off the shelf | Dense retrieval without training |
+| 4 | First-stage bi-encoder, fine-tuned on the rewritten questions | **The method under test** (3 seeds) |
 | 5 | Hybrid of 1 and 4 | Reciprocal rank fusion |
-| 6 | 4 + bge reranker, off the shelf, on the top 10 | Reads question and entry together, without training |
-| 7 | 4 + bge reranker, fine-tuned, on the top 10 | **Final model** (3 seeds); added after the error analysis |
+| 6 | 4 + reranker, off the shelf, on the top k | Reads question and entry together, without training |
+| 7 | 4 + reranker, fine-tuned, on the top k | **Final model** (3 seeds); added after the error analysis |
 | 8 | Claude ranking the whole history | Hosted reference on 500 test questions; never part of the app |
 
-The bi-encoder and reranker sizes (bge-base or bge-large; bge-reranker-base or bge-reranker-v2-m3) are chosen once on validation: the best Recall@1, with reranking under about 250 ms per question. Earlier exploratory conditions used bge-small; the RRF hybrid with the off-the-shelf model is dropped.
+**Model choice.** Both models are chosen once on validation, from a screening of candidates scored off the shelf.
+- **First-stage candidates:** bge-base/large, mxbai-embed-large, e5-large-v2, snowflake-arctic-embed-l-v2.0 and Qwen3-Embedding-0.6B.
+- **Reranker candidates:** bge-reranker-base, bge-reranker-v2-m3, Qwen3-Reranker-0.6B, gte-reranker-modernbert-base and ms-marco-MiniLM-L6.
+
+The top 2 of each are fine-tuned, and the winner is picked on validation: Recall@k for the first stage, Recall@1 for the reranker, with reranking under about 250 ms per question. Earlier exploratory conditions used bge-small; the RRF hybrid with the off-the-shelf model is dropped.
 
 ```mermaid
 flowchart LR
@@ -444,10 +448,12 @@ The final experiment and the move into the app are planned in [`PLAN.md`](PLAN.m
    - train the fine-tuned conditions with 3 seeds;
    - score conditions 1–8 once on test (Llama, Qwen and keyword questions, with a paired bootstrap and latency);
    - write the report.
-2. **The Breadcrumbs History Assistant app, local branch `model`:**
-   - integrate the final bi-encoder and reranker;
-   - add a learned combiner for the app's behavioural fields (recency, visit count, searches, clicks), trained on the user's own re-finding events;
-   - use the result as the app's retriever.
+2. **The Breadcrumbs History Assistant app, local branch `model`:** a retrieval-augmented generation (RAG) design.
+   - The fine-tuned first stage keeps a large top k for high recall.
+   - The fine-tuned reranker scores each candidate from the question, the page text and its history features: hours since the visit, visit count, clicks, opened from a search and time on page. It makes the language and time decisions.
+   - Two ways of giving it those features are compared: as a feature vector into one small output layer trained with the reranker (preferred), and written as text in the page string.
+   - The local LLM only writes the reply.
+   - Training uses the user's own history.
 
 ## Later: browsing behaviour from real Chrome histories
 
