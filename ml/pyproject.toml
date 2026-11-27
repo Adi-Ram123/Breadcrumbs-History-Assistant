@@ -3,14 +3,26 @@ name = "breadcrumbs-ml"
 version = "0.1.0"
 description = "Breadcrumbs model code (Aditya): retriever, parsers, LLM client, answer writer"
 requires-python = ">=3.12"
-dependencies = ["breadcrumbs-backend"]
+dependencies = [
+    "breadcrumbs-backend",
+    "lightgbm>=4.7.0",
+    "mlx-lm>=0.32.2",
+]
 
 [tool.uv.sources]
 breadcrumbs-backend = { workspace = true }
 
 [dependency-groups]
 # Training-only deps: uv sync --all-packages --group train
-train = ["transformers", "datasets", "seqeval", "accelerate"]
+train = [
+    "transformers",
+    "datasets",
+    "seqeval",
+    "accelerate",
+    "pandas>=3.1.0",
+    "pyarrow>=26.0.0",
+    "shap>=0.54.1",
+]
 
 [build-system]
 requires = ["hatchling"]

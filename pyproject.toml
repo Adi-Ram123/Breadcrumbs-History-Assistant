@@ -9,3 +9,11 @@ dev = ["pytest", "httpx"]
 testpaths = ["backend/tests", "ml/tests", "scripts/tests"]
 addopts = "--import-mode=importlib"
 pythonpath = ["scripts", "backend/tests"]
+
+[tool.uv]
+# LightGBM's macOS wheel links Homebrew's libomp, which this machine doesn't have (and we don't
+# install system packages). Build it from source without OpenMP instead; the LTR head is tiny.
+no-binary-package = ["lightgbm"]
+
+[tool.uv.config-settings-package]
+lightgbm = { "cmake.define.USE_OPENMP" = "OFF" }
