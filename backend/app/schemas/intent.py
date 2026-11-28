@@ -7,6 +7,8 @@ timezone-aware; the executor converts them to UTC ms. See docs/time-rules.md.
 Draft additions to the proposal, to accept or cut together:
 - kind "any" (questions that do not say search vs visit)
 - order "recent" | "relevance" ("last movie I watched" -> recent, limit 1)
+- order "oldest" ("first thing I searched today") and "frequent" ("which video did I watch the most")
+- site: a host fragment ("reddit.com", "instructure.com"); only entries whose host contains it match
 """
 
 from typing import Literal
@@ -30,4 +32,5 @@ class Intent(BaseModel):
     time_range: TimeRange | None = None
     topic: str | None = None
     limit: int | None = Field(default=None, ge=1, le=100)
-    order: Literal["recent", "relevance"] = "relevance"
+    order: Literal["recent", "oldest", "frequent", "relevance"] = "relevance"
+    site: str | None = None  # host fragment; the executor keeps only entries whose host contains it

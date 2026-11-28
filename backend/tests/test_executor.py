@@ -74,3 +74,25 @@ def test_topic_filters_unrelated(conn):
 
 def test_empty_db_returns_empty(conn):
     assert execute(conn, Intent(kind="any", topic="anything"), FakeEmbedder(), TZ) == []
+
+
+def test_recent_order_collapses_runs_of_the_same_page(tmp_path):
+    from datetime import datetime, timedelta, timezone
+
+    from fakes import FakeEmbedder
+
+    from app.db.connection import connect, init_db
+    from app.executor import execute
+    from app.index.store import upsert_entries
+    from app.schemas.ingest import IngestEntry
+    from app.schemas.intent import Intent
+
+    c = connect(tmp_path / "runs.db")
+    init_db(c, dim=8)
+    t0 = datetime(2026, 11, 2, 9, 0, tzinfo=timezone(timedelta(hours=-6)))
+    ents = [IngestEntry(kind="visit", url="https://a.com/x", title="x", visit_time=t0 + timedelta(seconds=i), source="seed")
+            for i in range(5)]
+    ents.append(IngestEntry(kind="visit", url="https://b.com", title="b", visit_time=t0 - timedelta(hours=1), source="seed"))
+    ids = upsert_entries(c, ents, FakeEmbedder())
+    results = execute(c, Intent(kind="visit", order="recent"), FakeEmbedder(), "America/Chicago")
+    assert [r.id for r in results] == [ids[4], ids[5]]  # newest of the run, then the other page
