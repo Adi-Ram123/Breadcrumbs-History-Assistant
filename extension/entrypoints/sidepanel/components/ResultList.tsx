@@ -50,7 +50,8 @@ function Row({ r, rank, cited, tz, nowMs, onOpen }: { r: Result; rank: number; c
   );
 }
 
-/** Rows: cited first (at most 3), the rest behind "N more results". Badges stay grey until `cited` is set. */
+/** Rows: the answer's rows first (at most 3); the rest in a collapsible "Other likely results" list.
+ *  Badges stay grey until `cited` is set. */
 export function ResultList(props: {
   results: Result[];
   cited: string[];
@@ -63,29 +64,22 @@ export function ResultList(props: {
   const { results, cited, moreOpen, onToggleMore, tz, nowMs, onOpen } = props;
   const citedSet = new Set(cited);
   const { visible, hidden } = splitRows(results, cited);
-  const shown = moreOpen ? results : visible;
   const rankOf = new Map(results.map((r, i) => [r.id, i + 1]));
-  const hiddenUncited = cited.length > 0 && hidden.every((r) => !citedSet.has(r.id));
+  const row = (r: Result) => (
+    <Row key={r.id} r={r} rank={rankOf.get(r.id)!} cited={citedSet.has(r.id)} tz={tz} nowMs={nowMs} onOpen={onOpen} />
+  );
 
   return (
     <>
-      <ol className="rows">
-        {shown.map((r) => (
-          <Row key={r.id} r={r} rank={rankOf.get(r.id)!} cited={citedSet.has(r.id)} tz={tz} nowMs={nowMs} onOpen={onOpen} />
-        ))}
-      </ol>
+      <ol className="rows">{visible.map(row)}</ol>
       {hidden.length > 0 && (
-        <button type="button" className="more" aria-expanded={moreOpen} onClick={onToggleMore}>
-          <ChevIcon />
-          {moreOpen ? (
-            'Show fewer'
-          ) : (
-            <>
-              {hidden.length} more {hidden.length === 1 ? 'result' : 'results'}
-              {hiddenUncited && <span className="n">· not cited</span>}
-            </>
-          )}
-        </button>
+        <>
+          <button type="button" className="more" aria-expanded={moreOpen} onClick={onToggleMore}>
+            <ChevIcon />
+            Other likely results <span className="n">({hidden.length})</span>
+          </button>
+          {moreOpen && <ol className="rows others">{hidden.map(row)}</ol>}
+        </>
       )}
     </>
   );

@@ -150,6 +150,9 @@ body {
   .why { display: flex; gap: 6px; align-items: flex-start; padding: 0 16px 12px; margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); }
   .why svg { margin-top: 1px; }
   .writing { display: flex; align-items: center; gap: 8px; padding: 14px 16px 12px; color: var(--muted); }
+  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; opacity: .6; } }
   .elapsed { font-size: 12px; white-space: nowrap; }
   .bars { display: grid; gap: 8px; padding: 16px 16px 12px; }
   .bar { display: block; height: 12px; border-radius: 3px; background: var(--raised); }

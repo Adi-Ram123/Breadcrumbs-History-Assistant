@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Result } from '../lib/api/client';
-import { rowDomain, rowTitle, splitRows } from '../lib/rows';
+import { citedFirst, rowDomain, rowTitle, splitRows } from '../lib/rows';
 
 const r = (id: string) => ({ id, kind: 'visit', title: id, url: `https://example.com/${id}`, visit_time: '2026-11-01T12:00:00Z' }) as Result;
 const ten = Array.from({ length: 10 }, (_, i) => r(`r${i + 1}`));
@@ -39,5 +39,16 @@ describe('splitRows', () => {
     const { visible, hidden } = splitRows(ten, ['r9', 'r1', 'r4', 'r7', 'r2']);
     expect(ids(visible)).toEqual(['r1', 'r2', 'r4']);
     expect(ids(hidden)).toEqual(['r3', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10']);
+  });
+});
+
+describe('citedFirst', () => {
+  it('puts cited rows first in citation order, then the rest in rank order', () => {
+    expect(ids(citedFirst(ten, ['r5', 'r2']))).toEqual(['r5', 'r2', 'r1', 'r3', 'r4', 'r6', 'r7', 'r8', 'r9', 'r10']);
+  });
+  it('keeps rank order when nothing is cited and ignores unknown ids', () => {
+    expect(ids(citedFirst(ten, []))).toEqual(ids(ten));
+    expect(ids(citedFirst(ten, ['nope', 'r3']))[0]).toBe('r3');
+    expect(citedFirst(ten, ['nope', 'r3'])).toHaveLength(10);
   });
 });

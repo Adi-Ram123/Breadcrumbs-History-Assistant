@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Result } from '../lib/api/client';
+import type { Answer, Result } from '../lib/api/client';
 import { answerSegments } from '../lib/answerText';
 
 const r = (id: string) => ({ id, kind: 'visit', title: id, url: `https://e.com/${id}`, visit_time: '2026-11-01T12:00:00Z' }) as Result;
@@ -27,5 +27,15 @@ describe('answerSegments', () => {
   });
   it('a template answer is plain text', () => {
     expect(answerSegments({ text: 'Found 3 matching entries.', cited: [] }, results)).toEqual([{ kind: 'text', text: 'Found 3 matching entries.' }]);
+  });
+});
+
+describe('chips follow the cited-first order', () => {
+  it('the first cited source is chip 1', async () => {
+    const { citedFirst } = await import('../lib/rows');
+    const rs = ['a', 'b', 'c'].map((id) => ({ id, kind: 'visit', title: id, url: `https://x.com/${id}`, visit_time: '2026-11-01T12:00:00Z' }) as Result);
+    const answer = { text: 'It was b [1].', cited: ['b'] } as Answer;
+    const segs = answerSegments(answer, citedFirst(rs, answer.cited));
+    expect(segs.find((s) => s.kind === 'cite')).toMatchObject({ rank: 1, result: { id: 'b' } });
   });
 });

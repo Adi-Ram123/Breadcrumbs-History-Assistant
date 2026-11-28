@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { answerSegments } from '../../../lib/answerText';
 import { reasonText } from '../../../lib/copy';
-import { rowTitle } from '../../../lib/rows';
+import { citedFirst, rowTitle } from '../../../lib/rows';
 import type { Exchange } from '../../../lib/thread';
 import { DiagnosticsLine } from './DiagnosticsLine';
 import { InfoIcon } from './Icons';
@@ -19,30 +19,15 @@ function Elapsed() {
   return s >= 2 ? <span className="elapsed">· {s} s</span> : null;
 }
 
-/** The final layout with flat grey bars, so nothing jumps when rows arrive. */
-function AskingCard() {
+/** One status line while the question is searched and the answer written; rows show with the answer. */
+function StatusCard({ label }: { label: string }) {
   return (
     <article className="card2" aria-busy="true">
-      <div className="bars" aria-hidden="true">
-        <span className="bar" style={{ width: '92%' }} />
-        <span className="bar" style={{ width: '64%' }} />
+      <div className="writing" role="status">
+        <span className="pulse-dot" aria-hidden="true" />
+        <span>{label}</span>
+        <Elapsed />
       </div>
-      <div className="read" aria-hidden="true">
-        <span className="bar" style={{ width: '58%', height: 10 }} />
-      </div>
-      <ol className="rows" aria-hidden="true">
-        {[70, 55, 62].map((w) => (
-          <li key={w}>
-            <div className="row">
-              <span className="rank bar" style={{ width: 20, height: 20 }} />
-              <span className="tx" style={{ display: 'grid', gap: 6 }}>
-                <span className="bar" style={{ width: `${w}%` }} />
-                <span className="bar" style={{ width: '40%', height: 8 }} />
-              </span>
-            </div>
-          </li>
-        ))}
-      </ol>
     </article>
   );
 }
@@ -60,58 +45,51 @@ export function AnswerCard(props: {
 }) {
   const { exchange, tz, nowMs, latest, showDiag, onToggleRows, onToggleMore, onToggleDiag, onOpen } = props;
   const { card } = exchange;
-  if (card.phase !== 'writing' && card.phase !== 'answered') return card.phase === 'asking' ? <AskingCard /> : null;
+  if (card.phase === 'asking') return <StatusCard label="Searching your history…" />;
+  if (card.phase === 'writing') return <StatusCard label="Writing an answer…" />;
+  if (card.phase !== 'answered') return null;
 
   const { ask } = card;
-  const results = ask.results;
-  const cited = card.phase === 'answered' ? card.answer.cited : [];
+  const cited = card.answer.cited;
+  const results = citedFirst(ask.results, cited);
   const rankOf = new Map(results.map((r, i) => [r.id, i + 1]));
   const citedRanks = cited.map((id) => rankOf.get(id)).filter((n): n is number => n !== undefined);
   const fold = latest ? null : { open: exchange.rowsOpen, count: results.length, onToggle: onToggleRows };
   const rowsShown = fold ? fold.open : true;
 
   return (
-    <article className="card2" aria-busy={card.phase === 'writing'}>
-      {card.phase === 'writing' ? (
-        <div className="writing">
-          <span>Writing an answer</span>
-          <Elapsed />
-        </div>
-      ) : (
-        <>
-          <p className={latest ? 'ans' : 'ans clamp'}>
-            {answerSegments(card.answer, results).map((seg, i) =>
-              seg.kind === 'text' ? (
-                <span key={i}>{seg.text}</span>
-              ) : (
-                <a
-                  key={i}
-                  className="cite"
-                  href={seg.result.url}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label={`Source ${seg.rank}: ${rowTitle(seg.result)}`}
-                  title={rowTitle(seg.result)}
-                  onClick={openHandler(seg.result.url, onOpen)}
-                >
-                  {seg.rank}
-                </a>
-              ),
-            )}
-          </p>
-          {card.mode === 'template' && card.reason && (
-            <p className="why">
-              <InfoIcon />
-              {reasonText(card.reason)}
-            </p>
-          )}
-        </>
+    <article className="card2">
+      <p className={latest ? 'ans' : 'ans clamp'}>
+        {answerSegments(card.answer, results).map((seg, i) =>
+          seg.kind === 'text' ? (
+            <span key={i}>{seg.text}</span>
+          ) : (
+            <a
+              key={i}
+              className="cite"
+              href={seg.result.url}
+              target="_blank"
+              rel="noopener"
+              aria-label={`Source ${seg.rank}: ${rowTitle(seg.result)}`}
+              title={rowTitle(seg.result)}
+              onClick={openHandler(seg.result.url, onOpen)}
+            >
+              {seg.rank}
+            </a>
+          ),
+        )}
+      </p>
+      {card.mode === 'template' && card.reason && (
+        <p className="why">
+          <InfoIcon />
+          {reasonText(card.reason)}
+        </p>
       )}
       <ReadAs intent={ask.intent} tz={tz} nowMs={nowMs} results={results} citedRanks={citedRanks} fold={fold} />
       {rowsShown && (
         <ResultList results={results} cited={cited} moreOpen={exchange.moreOpen} onToggleMore={onToggleMore} tz={tz} nowMs={nowMs} onOpen={onOpen} />
       )}
-      {showDiag && card.phase === 'answered' && (
+      {showDiag && (
         <DiagnosticsLine
           mode={card.mode}
           intent={ask.intent}
