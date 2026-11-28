@@ -33,7 +33,16 @@ def ask(body: AskRequest, request: Request, conn: sqlite3.Connection = Depends(g
     t0 = perf_counter()
     intent = state.parser.parse(body.question, now, body.tz)
     t1 = perf_counter()
-    results = execute(conn, intent, state.embedder, body.tz)
+    results = execute(
+        conn,
+        intent,
+        state.embedder,
+        body.tz,
+        reranker=state.reranker,
+        now=now,
+        question=body.question,
+        **getattr(state.reranker, "pool", {}),  # the candidate pool the reranker was trained with
+    )
     t2 = perf_counter()
 
     if results:

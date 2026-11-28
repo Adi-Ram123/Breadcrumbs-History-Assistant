@@ -133,3 +133,28 @@ def test_now_is_honored_only_with_debug_fixed_now(settings):
     with TestClient(create_app(debug, embedder=FakeEmbedder(), parser=parser)) as c:
         c.post("/ask", json={**ASK, "now": fixed})
     assert parser.now == datetime.fromisoformat(fixed)
+
+
+def test_ask_passes_the_rerank_pool_settings(tmp_path, embedder, monkeypatch):
+    """The reranker's candidate pool (from its reranker.json) reaches the executor."""
+    import app.routes.ask as ask_route
+    from fakes import make_settings
+
+    seen = {}
+
+    def fake_execute(*args, **kwargs):
+        seen.update(kwargs)
+        return []
+
+    monkeypatch.setattr(ask_route, "execute", fake_execute)
+    from fakes import FakeReranker
+
+    rr = FakeReranker()
+    rr.pool = {"rerank_k": 100, "rerank_cover_days": 8, "rerank_cover_per_day": 30, "rerank_cover_far_days": 60,
+               "rerank_cover_far_per_day": 2, "rerank_host_top": 10, "rerank_host_per": 3}
+    with TestClient(create_app(make_settings(tmp_path), embedder=embedder, reranker=rr)) as c:
+        assert c.post("/ask", json=ASK).status_code == 200
+    assert {k: seen[k] for k in ("rerank_k", "rerank_cover_days", "rerank_cover_per_day", "rerank_cover_far_days",
+                                 "rerank_cover_far_per_day", "rerank_host_top", "rerank_host_per")} == {
+        "rerank_k": 100, "rerank_cover_days": 8, "rerank_cover_per_day": 30, "rerank_cover_far_days": 60,
+        "rerank_cover_far_per_day": 2, "rerank_host_top": 10, "rerank_host_per": 3}
