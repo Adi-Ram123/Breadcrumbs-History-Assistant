@@ -114,6 +114,20 @@ Configuration lives in `backend/.env`. `PARSER`, `EMBEDDER` and `LLM_MODE` selec
 
 The core claim: starting from a seeded history and a fixed "now", the parser labels held-back questions with the correct Intent at or above the pass bars, the executor returns exactly the expected entries for every correct Intent, and no answer cites an entry that isn't in the database. The pass bars are in `eval/pass_bars.toml`, the time rules in `docs/time-rules.md`, and the wrong builds the suite must catch in `tests/mutants/README.md`. Fixtures and expected answers are written by hand, and the held-back questions are never shown to coding agents.
 
+### Results (final model: v5)
+
+- **Pipeline:** the rules parser reads time, site, order and kind. A clean short command (no topic left, e.g.
+  "last reddit page", "what did I search monday") is answered exactly by those filters and the order. Otherwise the
+  fine-tuned snowflake retriever builds a generic candidate pool, and one rerank step (cross-encoder `ltrv5-ce-full`
+  + LightGBM lambdarank, `ml/models/reranker/ltr-v5`) ranks it, with the parser's reading as soft hints (a misread
+  phrase cannot remove the answer). Duplicate Chrome visits are collapsed into one row per burst. The local Qwen
+  model writes the answer sentence. Settings: `PARSER=rules`, `RERANKER=ml/models/reranker/ltr-v5`.
+- **Owner's history** (140 short questions built locally, aggregates only): **R@1 0.79, R@10 0.84**
+  (rules + `ltr-v4`: 0.77 / 0.86). Exact on day, weekday, today and last-search questions (1.00); weaker on
+  "last video I watched" (0.38), first / last page of a weekday (0.62) and category words ("movie", "show").
+- **Synthetic CV** (September varied-wording fold, grouped and purged): R@1 0.83, R@10 0.94.
+- Details, the comparison with the rules-only model and how to rebuild it: [`docs/decisions/05-final-model.md`](docs/decisions/05-final-model.md).
+
 ## Privacy
 
 - Permissions: `history`, `sidePanel`, `storage`. Host permissions: `http://localhost:8000/*` (the backend) and `<all_urls>` (to read page text).
