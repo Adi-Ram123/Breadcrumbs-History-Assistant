@@ -1,0 +1,1 @@
+{"objective": "lambdarank", "label_gain": [0, 2, 5, 6], "num_leaves": 7, "min_child_samples": 100, "colsample_bytree": 0.8, "reg_lambda": 1, "drop": ["day_ce_max", "day_ce_top3", "day_ce_rank", "ce_rank_in_day", "ce_gap_day", "blk_ce_max", "blk_ce_rank", "ce_rank_in_blk", "weekday", "day_pos_first", "day_pos_last"]}
