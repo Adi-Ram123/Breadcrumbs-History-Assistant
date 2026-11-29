@@ -96,6 +96,11 @@ def test_kind(q, kind):
         ("what did I read on nytimes.com yesterday", "nytimes.com"),
         ("what did I google about ffmpeg", None),
         ("how do I convert video to mp4", None),
+        # a bare "video" with nothing else to go on means YouTube; a named site or a topic wins
+        ("what was the last video I watched", "youtube.com"),
+        ("first video I watched on Oct 20", "youtube.com"),
+        ("last netflix video I watched", "netflix.com"),
+        ("what was the last video game page I opened", None),
     ],
 )
 def test_site(q, site):

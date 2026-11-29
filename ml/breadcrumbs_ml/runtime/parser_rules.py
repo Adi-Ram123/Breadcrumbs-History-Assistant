@@ -10,7 +10,8 @@ What it pulls out of a question, in this order (each match is removed before the
          this / last week, N weeks ago, this / last month, in <Month>, (on) [last] <Weekday> [part],
          (on) <Month> <D> [part], (on) M/D
   site   a known site name (reddit, youtube, canvas, google docs, ...) or a domain, when the question
-         says "on/from/at <site>" or "<site> page/video/doc/post/chat"; the executor filters on it exactly
+         says "on/from/at <site>" or "<site> page/video/doc/post/chat"; the executor filters on it exactly.
+         A bare "video(s)" with no site and no topic ("the last video I watched") means YouTube
   order  last/latest/newest -> recent, first/earliest/oldest -> oldest, the most/often/keep going back
          -> frequent
   kind   searched/googled/looked up -> search; opened/visited/watched/read/page -> visit; both or
@@ -62,6 +63,7 @@ what which who whom where when how was were is are be been being the a an i i'd 
 does done have has had that this these those it its about on in at from for of to with by again ever any
 anything something some someone can could would you tell find please like there doing up out
 """.split())
+DEFAULT_VIDEO_SITE = SITES["youtube"]
 GENERIC = set("thing things page pages video videos site sites website websites link links one stuff entry entries "
               "tab tabs search searches result results".split())
 
@@ -92,6 +94,8 @@ class RulesParser:
         text = re.sub(VISIT, " ", text)
         words = [w for w in re.findall(r"[a-z0-9][a-z0-9'+#.-]*", text) if w not in FILLER]
         topic = " ".join(words) if any(w not in GENERIC for w in words) else None
+        if site is None and topic is None and any(w in ("video", "videos") for w in words):
+            site = DEFAULT_VIDEO_SITE
         if topic and order in ("recent", "oldest"):
             order = "relevance"
         return Intent(kind=kind, time_range=time_range, topic=topic, site=site, order=order)
