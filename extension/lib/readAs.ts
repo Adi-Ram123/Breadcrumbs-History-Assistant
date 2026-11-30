@@ -9,7 +9,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 /** { what: 'pages about “ramen”', range: 'Mon, Oct 26 – Sun, Nov 1' }; one whole day reads "all of Sat, Oct 31". */
 export function readAsCaption(intent: Intent, tz: string): { what: string; range: string } {
-  const noun = KIND_NOUN[intent.kind];
+  // A site ending in "." means the name with any TLD ("amazon."), so drop the dot when showing it.
+  const noun = intent.site ? `${KIND_NOUN[intent.kind]} on ${intent.site.replace(/\.$/, '')}` : KIND_NOUN[intent.kind];
   const what = intent.topic ? `${noun} about “${intent.topic}”` : noun;
   const range = toRange(intent.time_range);
   const label = rangeLabel(range, tz);

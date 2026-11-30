@@ -32,3 +32,12 @@ describe('diagTimeRange', () => {
     expect(diagTimeRange({ kind: 'any', time_range: null } as Intent, TZ)).toBe('—');
   });
 });
+
+describe('readAsCaption with a site', () => {
+  it('names the site the parser read, before the topic', () => {
+    const base = { kind: 'visit', time_range: null, limit: null, order: 'recent' } as const;
+    expect(readAsCaption({ ...base, topic: null, site: 'reddit.com' }, TZ).what).toBe('pages on reddit.com');
+    expect(readAsCaption({ ...base, topic: 'ramen', site: 'youtube.com' }, TZ).what).toBe('pages on youtube.com about “ramen”');
+    expect(readAsCaption({ ...base, topic: null, site: 'amazon.' }, TZ).what).toBe('pages on amazon');
+  });
+});
