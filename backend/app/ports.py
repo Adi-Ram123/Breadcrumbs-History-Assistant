@@ -45,8 +45,10 @@ class LLMClient(Protocol):
 class AnswerWriter(Protocol):
     mode: Literal["llm", "template"]
 
-    def write(self, question: str, intent: Intent, results: list[Result]) -> Answer:
-        """Write a short answer that cites only ids from `results`. The verifier checks this."""
+    def write(self, question: str, intent: Intent, results: list[Result], now: datetime) -> Answer:
+        """Write a short answer that cites only ids from `results`. The verifier checks this.
+
+        `now` is when the question was asked (from /ask), so "yesterday" means the right day."""
         ...
 
 

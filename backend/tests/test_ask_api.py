@@ -33,28 +33,28 @@ SUN_ENTRIES = {
 class BadCitingWriter:
     mode = "llm"
 
-    def write(self, question, intent, results):
+    def write(self, question, intent, results, now):
         return Answer(text="You read the fake page [1].", cited=["e_fake"])
 
 
 class BrokenWriter:
     mode = "llm"
 
-    def write(self, question, intent, results):
+    def write(self, question, intent, results, now):
         raise NotImplementedError
 
 
 class UncitedWriter:
     mode = "llm"
 
-    def write(self, question, intent, results):
+    def write(self, question, intent, results, now):
         return Answer(text="You searched dune showtimes on Monday.", cited=[])
 
 
 class CitingWriter:
     mode = "llm"
 
-    def write(self, question, intent, results):
+    def write(self, question, intent, results, now):
         return Answer(text="You read it [1].", cited=[results[0].id])
 
 

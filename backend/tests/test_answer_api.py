@@ -1,10 +1,12 @@
+from datetime import datetime
+
 from fastapi.testclient import TestClient
 from fakes import FakeEmbedder
 from test_ask_api import ASK, ENTRIES, BadCitingWriter, BrokenWriter, CitingWriter, UncitedWriter, _client_with
 
 from app.answer_cache import AnswerCache
 from app.main import create_app
-from app.schemas.api import AnswerResponse
+from app.schemas.api import Answer, AnswerResponse
 
 
 def _ask(c):
@@ -72,3 +74,26 @@ def test_no_match_ask_id_is_404(client):
     ask = client.post("/ask", json=ASK).json()
     assert ask["mode"] == "no-match"
     assert client.post("/answer", json={"ask_id": ask["ask_id"]}).status_code == 404
+
+
+class RecordingWriter:
+    mode = "llm"
+
+    def __init__(self):
+        self.now = None
+
+    def write(self, question, intent, results, now):
+        self.now = now
+        return Answer(text="You read it.", cited=[results[0].id])
+
+
+def test_answer_writer_gets_the_asks_now(settings):
+    # The writer must know "today" to answer "yesterday" questions, and it comes from /ask, never the clock.
+    fixed = "2026-11-03T10:00:00-06:00"
+    writer = RecordingWriter()
+    debug = settings.model_copy(update={"debug_fixed_now": True})
+    with TestClient(create_app(debug, embedder=FakeEmbedder(), answer_writer=writer)) as c:
+        c.post("/ingest", json=ENTRIES)
+        ask = c.post("/ask", json={**ASK, "now": fixed}).json()
+        assert _answer(c, ask)["mode"] == "llm"
+    assert writer.now == datetime.fromisoformat(fixed)

@@ -32,7 +32,7 @@ class LocalLLMClient:
         mode: str,
         model_path: str | Path | None = None,
         replay_path: str | Path | None = None,
-        max_tokens: int = 256,
+        max_tokens: int = 512,  # 256 cut replies off mid-citation list (about 10 tokens per id)
     ) -> None:
         if mode not in ("live", "record", "replay"):
             raise ValueError(f"unknown LLM mode {mode!r}")

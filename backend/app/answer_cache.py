@@ -11,6 +11,7 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 
 from app.schemas.api import Answer, Result
 from app.schemas.intent import Intent
@@ -22,6 +23,7 @@ class CachedAsk:
     intent: Intent
     results: list[Result]
     template_answer: Answer
+    now: datetime  # when the question was asked; the writer resolves "yesterday" against it
 
 
 class AnswerCache:

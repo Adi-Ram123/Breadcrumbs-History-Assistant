@@ -111,14 +111,26 @@ def results():
 
 
 def test_prompt_has_ids_times_and_titles_only():
-    msg = build_messages("last movie?", results())[1]["content"]
+    msg = build_messages("last movie?", results(), NOW)[1]["content"]
     assert "[e_a] Wed 2026-11-25 10:00 am visited \"Dune Part Two\"" in msg
     assert 'searched "dune showtimes"' in msg and "x.com" not in msg
 
 
 def test_prompt_caps_at_ten():
     many = [results()[0].model_copy(update={"id": f"e_{i}"}) for i in range(15)]
-    assert build_messages("q", many)[1]["content"].count("[e_") == 10
+    assert build_messages("q", many, NOW)[1]["content"].count("[e_") == 10
+
+
+def test_prompt_states_when_the_question_is_asked():
+    # Without it the model guessed the date: "Yesterday was Friday, October 30" on Nov 30.
+    msg = build_messages("what did I search yesterday?", results(), NOW)[1]["content"]
+    assert "Asked: Thu 2026-11-26 10:00 am" in msg
+
+
+def test_parse_answer_keeps_whole_ids_from_a_cut_off_reply():
+    # A reply that hit the token limit mid-list used to fail as "no JSON object" and fall back to the template.
+    a = parse_answer('{"text": "You searched for fonts on Monday.", "cited": ["e_a", "e_b", "e_')
+    assert a.text == "You searched for fonts on Monday." and a.cited == ["e_a", "e_b"]
 
 
 def test_parse_answer():
@@ -137,7 +149,7 @@ class FakeLLM:
 
 def test_writer_uses_client():
     w = LLMAnswerWriter("replay", client=FakeLLM())
-    assert w.write("q", Intent(kind="any", order="relevance"), results()).cited == ["e_a"]
+    assert w.write("q", Intent(kind="any", order="relevance"), results(), NOW).cited == ["e_a"]
 
 
 def test_llm_client_record_then_replay(tmp_path, monkeypatch):

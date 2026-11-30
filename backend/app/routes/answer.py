@@ -20,7 +20,7 @@ def _write(writer: AnswerWriter, cached: CachedAsk) -> tuple[Answer, str, str | 
     if writer.mode == "template":  # LLM_MODE=off builds the template writer
         return cached.template_answer, "template", "llm_off"
     try:
-        candidate = writer.write(cached.question, cached.intent, cached.results)
+        candidate = writer.write(cached.question, cached.intent, cached.results, cached.now)
     except Exception:  # LLM unavailable or broken: the ranked list still stands
         return cached.template_answer, "template", "llm_error"
     verified = verify(candidate, [r.id for r in cached.results])

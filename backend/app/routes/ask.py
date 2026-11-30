@@ -52,9 +52,9 @@ def ask(body: AskRequest, request: Request, conn: sqlite3.Connection = Depends(g
     t2 = perf_counter()
 
     if results:
-        template = TemplateAnswerWriter().write(body.question, intent, results)
+        template = TemplateAnswerWriter().write(body.question, intent, results, now)
         ask_id = state.answer_cache.put(
-            CachedAsk(question=body.question, intent=intent, results=results, template_answer=template)
+            CachedAsk(question=body.question, intent=intent, results=results, template_answer=template, now=now)
         )
         mode, counts = "results", None
     else:

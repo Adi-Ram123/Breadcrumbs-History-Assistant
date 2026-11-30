@@ -37,7 +37,7 @@ class MiniLMEmbedder:
 class TemplateAnswerWriter:
     mode: Literal["llm", "template"] = "template"
 
-    def write(self, question: str, intent: Intent, results: list[Result]) -> Answer:
+    def write(self, question: str, intent: Intent, results: list[Result], now: datetime) -> Answer:
         n = len(results)
         noun = "entry" if n == 1 else "entries"
         return Answer(text=f"Found {n} matching {noun}.", cited=[])

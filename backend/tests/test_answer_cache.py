@@ -1,4 +1,5 @@
 import re
+from datetime import datetime, timezone
 
 from app.answer_cache import AnswerCache, CachedAsk
 from app.schemas.api import Answer
@@ -6,7 +7,8 @@ from app.schemas.intent import Intent
 
 
 def _item(n=0):
-    return CachedAsk(question=f"q{n}", intent=Intent(kind="any"), results=[], template_answer=Answer(text="t", cited=[]))
+    return CachedAsk(question=f"q{n}", intent=Intent(kind="any"), results=[], template_answer=Answer(text="t", cited=[]),
+                     now=datetime(2026, 11, 3, 16, 0, tzinfo=timezone.utc))
 
 
 def test_put_returns_opaque_id_and_get_returns_item():
