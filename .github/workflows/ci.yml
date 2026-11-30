@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+env:
+  # The runner's own Python is built without SQLite extension loading, which sqlite-vec needs.
+  UV_PYTHON_PREFERENCE: only-managed
+
 jobs:
   python:
     runs-on: macos-latest  # mlx-lm (the answer writer's runtime) installs only on Apple Silicon
