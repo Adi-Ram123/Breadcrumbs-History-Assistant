@@ -93,7 +93,7 @@ It loads the hand-written seed history (`fixtures/seed_history.json`) into a sep
 ### Demo: the final (v5) models
 
 ```bash
-BREADCRUMBS_HF_REPO=<team repo> ./scripts/download-models   # about 4.8 GB into ml/models/
+./scripts/download-models   # about 4.8 GB into ml/models/, from huggingface.co/NooYume/breadcrumbs
 ```
 
 Then set in `backend/.env` and start the backend:
