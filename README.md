@@ -161,6 +161,7 @@ From `docs/decisions/05-final-model.md`:
 
 - Only the rules parser was built. The LLM parser and the trained tagger were dropped for the retriever and reranker work, so the swap rule in `eval/pass_bars.toml` is not measured.
 - The parser's reading is a soft hint whenever a topic is left and the reranker runs (`docs/decisions/05-final-model.md`); kind, time and site are exact filters only for short commands with no topic.
+- The hand-written fixtures are 38 entries over Oct 29 – Nov 3 and 24 questions (12 dev, 12 held back), smaller than the proposal's 300 entries over 14 days and 80 questions, so every expected answer could be worked out and reviewed by hand.
 
 ## Privacy
 
