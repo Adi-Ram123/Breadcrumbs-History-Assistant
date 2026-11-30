@@ -88,7 +88,7 @@ Load the extension: open `chrome://extensions`, turn on Developer mode, click **
 ./scripts/demo-check
 ```
 
-It loads the hand-written seed history (`fixtures/seed_history.json`) into a separate database (`data/demo.db`), runs the held-back questions through the real `/ask` and `/answer` routes with their fixed `now`, and scores each stage against `eval/pass_bars.toml`. It uses the rules parser and stock MiniLM (downloaded once by sentence-transformers), and answers come from recorded Qwen responses (`eval/llm_replay.jsonl`), so it runs without the 4.8 GB of v5 weights. `./scripts/demo-check --v5` runs the same check on the final models.
+It loads the hand-written seed history (`fixtures/seed_history.json`) into a separate database (`data/demo.db`), runs the held-back questions through the real `/ask` and `/answer` routes with their fixed `now`, and scores each stage against `eval/pass_bars.toml`. It uses the rules parser and stock MiniLM (downloaded once by sentence-transformers), and answers come from recorded Qwen responses (`eval/llm_replay.jsonl`), so it runs without the 4.8 GB of v5 weights. `./scripts/demo-check --v5` runs the same check on the final models. Each currently ends with `FAIL` on one bar; see "Results: held-back questions" below for the scores and why.
 
 ### Demo: the final (v5) models
 
@@ -149,6 +149,21 @@ From `docs/decisions/05-final-model.md`:
 
 - **Owner's history** (140 short questions built locally, aggregates only): R@1 0.79, R@10 0.84 (rules + `ltr-v4`: 0.77 / 0.86). Exact on day, weekday, today and last-search questions (1.00); weaker on "last video I watched" (0.38), first / last page of a weekday (0.62) and category words ("movie", "show").
 - **Synthetic CV** (September varied-wording fold, grouped and purged): R@1 0.83, R@10 0.94.
+
+### Results: held-back questions against the pass bars
+
+`./scripts/demo-check` and `./scripts/demo-check --v5` (12 held-back questions, recorded Qwen replies). Each configuration misses one bar, so both commands end with `FAIL` and exit code 1. That is the measured result, not a broken check; the bars are kept as proposed.
+
+| Stage | Bar | Default (MiniLM, exact filters) | v5 |
+| --- | --- | --- | --- |
+| Label: kind and time exact | 0.90 | 1.00 | 1.00 |
+| Label: topic exact | 0.80 | 0.83 | 0.83 |
+| Fetch: exact id set | 1.00 | 1.00 | **0.92** |
+| End to end: recall | 0.85 | **0.83** | 1.00 |
+| Answer: invented citations | 0 | 0 | 0 |
+
+- **Default misses end-to-end recall:** two questions use wording the rules parser does not know: a count written as a word ("two") and "most recent". The parser keeps those words as a topic, and nothing matches it.
+- **v5 misses one fetch:** with a topic, v5 treats kind and time as soft hints (see Scope changes), so a "Java pages this week" question also returns JavaScript pages and an older page. The same soft hints are why v5 reaches full end-to-end recall.
 
 ### Known limitations
 
