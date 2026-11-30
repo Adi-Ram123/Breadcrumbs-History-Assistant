@@ -336,3 +336,15 @@ def test_exact_filter_with_no_match_falls_back_to_the_reranker(conn):
                   now=NOW, question="last amazon page")
     assert [r.id for r in got] == [a]
     assert execute(conn, Intent(kind="any", site="amazon.", order="recent"), FakeEmbedder(), TZ, now=NOW) == []
+
+
+def test_an_empty_asked_time_range_is_no_match_not_a_guess_from_other_days(conn):
+    """'What did I search 2 days ago?' with nothing that day used to rank the whole history and answer about another
+    day. A time range with no entries at all cannot hold the answer, with or without a topic."""
+    upsert_entries(conn, [visit("https://a.com/1", "jazz", T0), search("jazz", T0)], FakeEmbedder())
+    empty_day = TimeRange(start=T0 + timedelta(days=1), end=T0 + timedelta(days=2))
+    no_topic = Intent(kind="search", time_range=empty_day, order="recent")
+    assert execute(conn, no_topic, FakeEmbedder(), TZ, reranker=FakeReranker(), now=NOW,
+                   question="what did I search 2 days ago") == []
+    with_topic = Intent(kind="any", time_range=empty_day, topic="jazz", order="relevance")
+    assert execute(conn, with_topic, FakeEmbedder(), TZ, reranker=FakeReranker(), now=NOW, question="jazz 2 days ago") == []

@@ -363,6 +363,14 @@ def execute(
     # asked_facts) and the reranker weighs them, so a misread phrase cannot remove the answer. Without a topic
     # (or a reranker) they stay exact filters and the order decides.
     soft = bool(intent.topic) and reranker is not None
+    if intent.time_range is not None:
+        # an asked time with no history at all cannot hold the answer: say nothing, don't rank other days
+        start, end = _ms(intent.time_range.start), _ms(intent.time_range.end)
+        if now is not None:
+            end = min(end, _ms(now) + 1)
+        if conn.execute("select 1 from entries where visit_time_ms >= ? and visit_time_ms < ? limit 1",
+                        (start, end)).fetchone() is None:
+            return []
     where, args = [], []
     if intent.kind != "any" and not soft:
         where.append("kind = ?")
