@@ -53,6 +53,37 @@ describe('syncHistory', () => {
     expect(getWatermark()).toBe(NOW - 2 * DAY);
   });
 
+  it('keeps the progress of a run that stops partway, oldest visits first', async () => {
+    // Chrome lists the newest page first; a run cut off after two batches must not lose them.
+    const pages = [
+      { url: 'https://example.com/c', title: 'C', visitTime: NOW - 1 * DAY },
+      { url: 'https://example.com/b', title: 'B', visitTime: NOW - 2 * DAY },
+      { url: 'https://example.com/a', title: 'A', visitTime: NOW - 3 * DAY },
+    ];
+    let watermark: number | null = NOW - 10 * DAY;
+    let calls = 0;
+    const posted: string[] = [];
+    const deps: SyncDeps = {
+      now: () => NOW,
+      searchHistory: async () => pages.map(({ url, title }) => ({ url, title })),
+      getVisits: async (url) => pages.filter((p) => p.url === url).map((p) => ({ visitTime: p.visitTime, transition: 'link' })),
+      post: async (entries) => {
+        calls += 1;
+        if (calls === 3) return 'failed';
+        posted.push(...entries.map((e) => e.url));
+        return 'ok';
+      },
+      getWatermark: async () => watermark,
+      setWatermark: async (ms) => {
+        watermark = ms;
+      },
+    };
+    const r = await syncHistory(deps, { batchSize: 1 });
+    expect(r.complete).toBe(false);
+    expect(posted).toEqual(['https://example.com/a', 'https://example.com/b']);
+    expect(watermark).toBe(NOW - 2 * DAY); // the next run starts at B, not 10 days back
+  });
+
   it('skips entries the backend rejects instead of retrying them forever', async () => {
     const { deps, getWatermark } = fakeDeps({ post: () => 'rejected' });
     const r = await syncHistory(deps);
