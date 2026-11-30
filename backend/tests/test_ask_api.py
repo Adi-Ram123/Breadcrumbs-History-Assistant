@@ -158,3 +158,19 @@ def test_ask_passes_the_rerank_pool_settings(tmp_path, embedder, monkeypatch):
                                  "rerank_cover_far_per_day", "rerank_host_top", "rerank_host_per")} == {
         "rerank_k": 100, "rerank_cover_days": 8, "rerank_cover_per_day": 30, "rerank_cover_far_days": 60,
         "rerank_cover_far_per_day": 2, "rerank_host_top": 10, "rerank_host_per": 3}
+
+
+class CrashingParser:
+    name = "crashing"
+
+    def parse(self, question, now, tz):
+        return __import__("datetime").date(2026, 2, 30)  # the rules parser's "2/30": ValueError
+
+
+def test_parser_error_is_a_422_not_a_500(settings):
+    # A 5xx makes the side panel say the backend is offline and pause sending; a question the parser
+    # can't read is a rejected question instead, shown with the reason.
+    with TestClient(create_app(settings, embedder=FakeEmbedder(), parser=CrashingParser())) as c:
+        r = c.post("/ask", json={"question": "what did I read on 2/30", "tz": "America/Chicago"})
+    assert r.status_code == 422
+    assert r.json()["detail"] == "Breadcrumbs couldn't read that question. Try rewording it."

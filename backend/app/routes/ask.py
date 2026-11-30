@@ -4,13 +4,14 @@ The LLM never runs here. Asks with results are cached so POST /answer can write
 the sentence afterwards; the panel shows the rows in the meantime.
 """
 
+import logging
 import secrets
 import sqlite3
 from datetime import datetime
 from time import perf_counter
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.answer_cache import CachedAsk
 from app.deps import get_conn
@@ -20,6 +21,7 @@ from app.schemas.api import AskRequest, AskResponse
 from app.stubs import TemplateAnswerWriter
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 @router.post("/ask", response_model=AskResponse)
@@ -31,7 +33,11 @@ def ask(body: AskRequest, request: Request, conn: sqlite3.Connection = Depends(g
         now = datetime.now(ZoneInfo(body.tz))
 
     t0 = perf_counter()
-    intent = state.parser.parse(body.question, now, body.tz)
+    try:
+        intent = state.parser.parse(body.question, now, body.tz)
+    except Exception:  # a parser bug (e.g. an impossible date) is a question we can't read, not an outage
+        logger.exception("parser %s failed on a question", state.parser.name)
+        raise HTTPException(status_code=422, detail="Breadcrumbs couldn't read that question. Try rewording it.")
     t1 = perf_counter()
     results = execute(
         conn,
