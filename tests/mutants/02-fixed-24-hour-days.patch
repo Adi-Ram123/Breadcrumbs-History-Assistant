@@ -1,0 +1,13 @@
+diff --git a/ml/breadcrumbs_ml/runtime/parser_rules.py b/ml/breadcrumbs_ml/runtime/parser_rules.py
+index 42db650..8316510 100644
+--- a/ml/breadcrumbs_ml/runtime/parser_rules.py
++++ b/ml/breadcrumbs_ml/runtime/parser_rules.py
+@@ -113,7 +113,7 @@ class RulesParser:
+         return None, text
+ 
+     def _rules(self, today: date, now: datetime, zone: ZoneInfo):
+-        day = lambda d: (_at(d, zone), _at(d + timedelta(days=1), zone))  # noqa: E731
++        day = lambda d: (_at(d, zone), _at(d, zone) + timedelta(hours=24))  # noqa: E731
+ 
+         def part(d: date, p: str | None, clip: bool = False):
+             if not p:

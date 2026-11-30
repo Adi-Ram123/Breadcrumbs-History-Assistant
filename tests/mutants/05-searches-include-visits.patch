@@ -1,0 +1,13 @@
+diff --git a/backend/app/executor.py b/backend/app/executor.py
+index 548fc5a..08ea977 100644
+--- a/backend/app/executor.py
++++ b/backend/app/executor.py
+@@ -373,7 +373,7 @@ def execute(
+             return []
+     where, args = [], []
+     if intent.kind != "any" and not soft:
+-        where.append("kind = ?")
++        where.append("(kind = ? or kind = 'visit')")
+         args.append(intent.kind)
+     if intent.time_range is not None and not soft:
+         where.append("visit_time_ms >= ? and visit_time_ms < ?")

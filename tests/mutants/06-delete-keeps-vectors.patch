@@ -1,0 +1,15 @@
+diff --git a/backend/app/index/store.py b/backend/app/index/store.py
+index 1a90e72..84058fb 100644
+--- a/backend/app/index/store.py
++++ b/backend/app/index/store.py
+@@ -46,10 +46,6 @@ def _doc_texts(conn: sqlite3.Connection, doc_id: str) -> list[str]:
+ 
+ 
+ def _delete_doc(conn: sqlite3.Connection, doc_id: str) -> None:
+-    conn.execute(
+-        "delete from vec_chunks where chunk_id in (select chunk_id from chunks where doc_id = ?)",
+-        (doc_id,),
+-    )
+     conn.execute("delete from chunks where doc_id = ?", (doc_id,))
+ 
+ 

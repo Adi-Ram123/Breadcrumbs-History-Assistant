@@ -1,0 +1,11 @@
+diff --git a/backend/app/verifier.py b/backend/app/verifier.py
+index f3fbdeb..f14c40a 100644
+--- a/backend/app/verifier.py
++++ b/backend/app/verifier.py
+@@ -12,6 +12,4 @@ def verify(answer: Answer, returned_ids: Sequence[str]) -> Answer | None:
+     if len(set(answer.cited)) != len(answer.cited):
+         return None
+     allowed = set(returned_ids)
+-    if any(c not in allowed for c in answer.cited):
+-        return None
+     return answer

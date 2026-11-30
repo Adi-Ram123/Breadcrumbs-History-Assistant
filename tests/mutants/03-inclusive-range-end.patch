@@ -1,0 +1,13 @@
+diff --git a/backend/app/executor.py b/backend/app/executor.py
+index 548fc5a..5d33279 100644
+--- a/backend/app/executor.py
++++ b/backend/app/executor.py
+@@ -376,7 +376,7 @@ def execute(
+         where.append("kind = ?")
+         args.append(intent.kind)
+     if intent.time_range is not None and not soft:
+-        where.append("visit_time_ms >= ? and visit_time_ms < ?")
++        where.append("visit_time_ms >= ? and visit_time_ms <= ?")
+         args += [_ms(intent.time_range.start), _ms(intent.time_range.end)]
+     if now is not None:  # entries after `now` do not exist yet for this question (replayed evals)
+         where.append("visit_time_ms <= ?")

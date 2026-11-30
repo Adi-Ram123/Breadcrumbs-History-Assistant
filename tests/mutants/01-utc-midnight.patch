@@ -1,0 +1,13 @@
+diff --git a/ml/breadcrumbs_ml/training/time_phrases.py b/ml/breadcrumbs_ml/training/time_phrases.py
+index a7de172..885c8de 100644
+--- a/ml/breadcrumbs_ml/training/time_phrases.py
++++ b/ml/breadcrumbs_ml/training/time_phrases.py
+@@ -36,7 +36,7 @@ class TimePhrase:
+ 
+ def _at(d: date, zone: ZoneInfo, hour: int = 0) -> datetime:
+     # UTC, so comparisons are by instant (same-tzinfo datetimes compare by wall clock).
+-    return datetime.combine(d, time(hour), zone).astimezone(UTC)
++    return datetime.combine(d, time(hour), UTC)
+ 
+ 
+ def _month_start(d: date) -> date:
