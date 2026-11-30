@@ -4,6 +4,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 transformers = pytest.importorskip("transformers")
+pytest.importorskip("pandas")  # train_reranker needs the train group: uv sync --all-packages --group train
 
 from breadcrumbs_ml.runtime.feature_reranker import build_module  # noqa: E402
 from breadcrumbs_ml.training.train_reranker import recall_at_1  # noqa: E402
