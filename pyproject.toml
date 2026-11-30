@@ -6,9 +6,9 @@ members = ["backend", "ml"]
 dev = ["pytest", "httpx"]
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "ml/tests", "scripts/tests"]
+testpaths = ["backend/tests", "ml/tests", "scripts/tests", "eval/tests"]
 addopts = "--import-mode=importlib"
-pythonpath = ["scripts", "backend/tests"]
+pythonpath = ["scripts", "backend/tests", "eval"]
 
 [tool.uv]
 # LightGBM's macOS wheel links Homebrew's libomp, which this machine doesn't have (and we don't

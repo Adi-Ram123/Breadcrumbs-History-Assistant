@@ -23,7 +23,11 @@ DEFAULT_SEED = REPO_ROOT / "fixtures" / "seed_history.json"
 
 def load_seed(conn: sqlite3.Connection, path: Path, embedder: Embedder) -> int:
     """Ingest every seed entry, then delete the ones marked deleted. Returns the live count."""
-    items = json.loads(Path(path).read_text())
+    return load_seed_items(conn, json.loads(Path(path).read_text()), embedder)
+
+
+def load_seed_items(conn: sqlite3.Connection, items: list[dict], embedder: Embedder) -> int:
+    """`load_seed` for entries already read from the seed file (the eval harness passes them in)."""
     for i, item in enumerate(items):
         if not item.get("id"):
             raise ValueError(f"seed entry #{i} has no id; expected answers refer to seed ids")
