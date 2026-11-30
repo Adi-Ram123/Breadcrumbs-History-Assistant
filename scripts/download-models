@@ -6,7 +6,7 @@
 # Only the v5 demo needs them; ./scripts/demo-check without --v5 runs on stock MiniLM instead.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-repo="${BREADCRUMBS_HF_REPO:-}"  # TODO: set the team's Hugging Face model repo, e.g. <user>/breadcrumbs-v5
+repo="${BREADCRUMBS_HF_REPO:-}"  # TODO(before submitting): put the repo ./scripts/upload-models made inside :-}
 if [ -z "$repo" ]; then
   echo "Set BREADCRUMBS_HF_REPO=<user>/<repo> (the Hugging Face repo holding retriever/ and reranker/)." >&2
   exit 2

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Upload our fine-tuned v5 models (about 2.7 GB) to a public Hugging Face model repo, in the layout
+# ./scripts/download-models expects:
+#   retriever/snowflake-ft-first-stage-snowflake, reranker/ltrv5-ce-full, reranker/ltr-v5
+# The Qwen answer model is not uploaded; download-models takes it from mlx-community.
+#
+#   hf auth login                                    # once, with a write token from huggingface.co/settings/tokens
+#   ./scripts/upload-models <user>/<repo>            # e.g. <user>/breadcrumbs-v5
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repo="${1:?usage: ./scripts/upload-models <user>/<repo>}"
+uv run python - "$repo" <<'PY'
+import sys
+from pathlib import Path
+
+from huggingface_hub import create_repo, upload_folder
+
+repo = sys.argv[1]
+folders = [
+    "retriever/snowflake-ft-first-stage-snowflake",
+    "reranker/ltrv5-ce-full",
+    "reranker/ltr-v5",
+]
+missing = [f for f in folders if not (Path("ml/models") / f).is_dir()]
+if missing:
+    sys.exit(f"missing under ml/models/: {', '.join(missing)}")
+create_repo(repo, repo_type="model", private=False, exist_ok=True)
+for f in folders:
+    print(f"uploading ml/models/{f} ...", flush=True)
+    upload_folder(repo_id=repo, folder_path=f"ml/models/{f}", path_in_repo=f, commit_message=f"add {f}")
+print(f"done: https://huggingface.co/{repo}")
+PY

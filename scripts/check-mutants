@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Plant each wrong build in tests/mutants/*.patch and check that the test suite catches it.
+#
+#   ./scripts/check-mutants            every patch
+#   ./scripts/check-mutants 03         patches whose name starts with 03
+#
+# A patch is "caught" when `uv run pytest` fails with it applied. Each patch is reverted afterwards, even
+# on Ctrl-C. Exit code: 0 when every patch is caught, 1 when one survives, 2 when there is nothing to run.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+shopt -s nullglob
+patches=(tests/mutants/"${1:-}"*.patch)
+if [ ${#patches[@]} -eq 0 ]; then
+  echo "no patches matching tests/mutants/${1:-}*.patch" >&2
+  exit 2
+fi
+
+applied=""
+revert() { if [ -n "$applied" ]; then git apply -R "$applied"; applied=""; fi; }
+trap revert EXIT INT TERM
+
+survived=0
+for p in "${patches[@]}"; do
+  git apply --check "$p"
+  git apply "$p"
+  applied="$p"
+  if uv run pytest -q -x -p no:cacheprovider >/dev/null 2>&1; then
+    echo "SURVIVED  $(basename "$p")  (the suite passed with this bug planted)"
+    survived=1
+  else
+    failing=$(uv run pytest -q -p no:cacheprovider 2>/dev/null | grep -E '^(FAILED|ERROR)' | head -3 | sed 's/^/            /' || true)
+    echo "caught    $(basename "$p")"
+    [ -n "$failing" ] && echo "$failing"
+  fi
+  revert
+done
+exit $survived

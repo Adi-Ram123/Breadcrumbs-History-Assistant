@@ -119,6 +119,7 @@ uv run pytest                                      # Python tests (backend, ml, 
 cd extension && bun run test && bun run typecheck  # extension tests
 uv run python eval/run.py --set dev                # score the dev questions
 ./scripts/demo-check --record                      # re-record the Qwen answers after a prompt or fixture change
+./scripts/check-mutants                            # plant each wrong build in tests/mutants/ and check a test fails
 uv run python backend/scripts/export_openapi.py && (cd extension && bun run gen:api)   # after API changes
 ```
 
@@ -140,7 +141,7 @@ The core claim: starting from a seeded history and a fixed "now", the parser lab
 
 - **Harness:** `eval/run.py` (logic in `eval/harness.py`, tested in `eval/tests/`) scores four stages: label (kind and time exact, topic exact), fetch (exact id set given the expected Intent), end to end (recall and precision of `/ask`), and answer (ids the writer cited that are not in the database, counted before the verifier).
 - **Expected answers** are written by hand in `fixtures/` (see `fixtures/README.md`), following `docs/time-rules.md`. Coding agents may not edit them, and the held-back questions are never shown to them.
-- **Wrong builds** the suite must catch are listed in `tests/mutants/README.md`.
+- **Wrong builds** the suite must catch are kept as patches in `tests/mutants/` (listed in its README). `./scripts/check-mutants` plants each one, runs `uv run pytest`, expects a failure, and reverts the patch.
 
 ### Results (final model: v5)
 
