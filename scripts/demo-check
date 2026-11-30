@@ -1,9 +1,26 @@
 #!/usr/bin/env bash
-# Demo step 1: reset the database to the seed history, then run the held-back
-# questions with recorded LLM responses and print scores per stage.
+# One-command check: load the hand-written seed history into a separate demo database, then score the
+# held-back questions stage by stage against eval/pass_bars.toml, with recorded LLM answers.
+#
+#   ./scripts/demo-check            rules parser + stock MiniLM, no model weights needed (MiniLM downloads once)
+#   ./scripts/demo-check --v5       the final v5 models (run ./scripts/download-models first)
+#   ./scripts/demo-check --record   run the local Qwen model and save its answers for later replays
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+export PARSER=rules EMBEDDER=minilm RERANKER=off
+export BREADCRUMBS_LLM_REPLAY="$PWD/eval/llm_replay.jsonl"
+mode=--replay
+for arg in "$@"; do
+  case "$arg" in
+    --v5)
+      EMBEDDER=$PWD/ml/models/retriever/snowflake-ft-first-stage-snowflake RERANKER=$PWD/ml/models/reranker/ltr-v5
+      BREADCRUMBS_LLM_REPLAY="$PWD/eval/llm_replay-v5.jsonl" ;;
+    --record) mode=--record ;;
+    *) echo "unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
 # Separate demo database: never touches the history the extension collected.
 export DB_PATH="${DB_PATH:-$PWD/data/demo.db}"
 uv run python -m app.seed --reset
-uv run python eval/run.py --set heldback --replay
+uv run python eval/run.py --set heldback "$mode"

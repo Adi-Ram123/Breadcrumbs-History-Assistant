@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Download the final v5 models (about 4.8 GB) from the Hugging Face Hub into ml/models/:
+#   retriever/snowflake-ft-first-stage-snowflake   our fine-tuned first-stage retriever    (team repo)
+#   reranker/ltrv5-ce-full, reranker/ltr-v5        our cross-encoder and LightGBM head      (team repo)
+#   llm/qwen3-4b-instruct-2507-4bit                stock mlx-community model, answer writer (Apple Silicon)
+# Only the v5 demo needs them; ./scripts/demo-check without --v5 runs on stock MiniLM instead.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repo="${BREADCRUMBS_HF_REPO:-}"  # TODO: set the team's Hugging Face model repo, e.g. <user>/breadcrumbs-v5
+if [ -z "$repo" ]; then
+  echo "Set BREADCRUMBS_HF_REPO=<user>/<repo> (the Hugging Face repo holding retriever/ and reranker/)." >&2
+  exit 2
+fi
+uv run python - "$repo" <<'PY'
+import sys
+from huggingface_hub import snapshot_download
+
+snapshot_download(sys.argv[1], local_dir="ml/models", allow_patterns=["retriever/**", "reranker/**"])
+snapshot_download("mlx-community/Qwen3-4B-Instruct-2507-4bit", local_dir="ml/models/llm/qwen3-4b-instruct-2507-4bit")
+print("models in ml/models/")
+PY
