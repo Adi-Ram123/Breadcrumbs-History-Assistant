@@ -117,7 +117,7 @@ Changing `EMBEDDER` re-embeds every stored entry at startup; on 48,000 real visi
 ```bash
 uv run pytest                                      # Python tests (backend, ml, eval, scripts)
 cd extension && bun run test && bun run typecheck  # extension tests
-uv run python eval/run.py --set dev                # score the dev questions
+PARSER=rules uv run python eval/run.py --set dev   # score the dev questions (without PARSER it uses the stub parser)
 ./scripts/demo-check --record                      # re-record the Qwen answers after a prompt or fixture change
 ./scripts/check-mutants                            # plant each wrong build in tests/mutants/ and check a test fails
 uv run python backend/scripts/export_openapi.py && (cd extension && bun run gen:api)   # after API changes
