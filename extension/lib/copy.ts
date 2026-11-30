@@ -50,3 +50,25 @@ export function syncAgoLabel(lastSyncedMs: number | null, nowMs: number, tz: str
   if (minutes < 60) return `${minutes} min ago`;
   return rowTimeLabel(lastSyncedMs, nowMs, tz);
 }
+
+const plural = (n: number, one: string, many: string) => `${formatCount(n)} ${n === 1 ? one : many}`;
+
+/** The status line while the local model writes: "Writing an answer from 10 matches…". */
+export function writingStatus(matches: number): string {
+  return `Writing an answer from ${plural(matches, 'match', 'matches')}…`;
+}
+
+/** The heading over the rows: "10 matches", then "10 matches · 2 cited" once the answer lands. */
+export function sourcesHeading(matches: number, cited: number | null): string {
+  const found = plural(matches, 'match', 'matches');
+  return cited === null ? found : `${found} · ${formatCount(cited)} cited`;
+}
+
+/** Under a model answer: who wrote it and what the verifier checked. */
+export function provenanceText(cited: number): string {
+  const lead = 'Written by the local model.';
+  if (cited === 0) return `${lead.slice(0, -1)} from the matches below.`;
+  const which = cited === 1 ? 'its source is' : cited === 2 ? 'both sources are' : `all ${formatCount(cited)} sources are`;
+  return `${lead} Checked: ${which} in your history.`;
+}
+

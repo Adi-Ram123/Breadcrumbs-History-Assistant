@@ -28,23 +28,11 @@ export function rowTitle(r: Result): string {
 }
 
 /**
- * Visible: the cited rows in rank order, at most 3, or the top 3 when nothing is cited.
- * Hidden: every other row, in rank order.
+ * Visible: the top 3 in rank order, plus any cited row below them (still in rank order), so rows never
+ * move when the answer lands. Hidden: every other row, in rank order.
  */
 export function splitRows(results: Result[], cited: string[]): { visible: Result[]; hidden: Result[] } {
   const citedSet = new Set(cited);
-  const pick = citedSet.size ? results.filter((r) => citedSet.has(r.id)).slice(0, 3) : results.slice(0, 3);
-  const shown = new Set(pick);
-  return { visible: pick, hidden: results.filter((r) => !shown.has(r)) };
-}
-
-/**
- * Display order once an answer is written: the cited rows in the order the answer cites them, then the
- * rest in rank order. Rows, chips and "Read as" all number by this order, so the answer's first source is 1.
- */
-export function citedFirst(results: Result[], cited: string[]): Result[] {
-  const byId = new Map(results.map((r) => [r.id, r]));
-  const first = [...new Set(cited)].map((id) => byId.get(id)).filter((r): r is Result => r !== undefined);
-  const firstSet = new Set(first);
-  return [...first, ...results.filter((r) => !firstSet.has(r))];
+  const show = (r: Result, i: number) => i < 3 || citedSet.has(r.id);
+  return { visible: results.filter(show), hidden: results.filter((r, i) => !show(r, i)) };
 }

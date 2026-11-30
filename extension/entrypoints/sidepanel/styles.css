@@ -154,15 +154,34 @@ body {
   @keyframes pulse { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; opacity: .6; } }
   .elapsed { font-size: 12px; white-space: nowrap; }
-  .bars { display: grid; gap: 8px; padding: 16px 16px 12px; }
-  .bar { display: block; height: 12px; border-radius: 3px; background: var(--raised); }
 
-  /* Read as + trail */
+  /* Skeletons: the card's shape before its content arrives */
+  .sk { display: block; height: 10px; border-radius: 3px; background: linear-gradient(90deg, var(--raised) 0%, var(--rule) 50%, var(--raised) 100%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .sk-ans { display: grid; gap: 10px; padding: 2px 16px 16px; }
+  .sk-ans .sk { height: 12px; }
+  .sk-chips { display: flex; gap: 4px; padding: 0 16px 12px; }
+  .sk-chips .sk { height: 22px; border-radius: 11px; }
+  .sk-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px 6px 16px; }
+  .sk-rank { flex: none; width: 20px; height: 20px; border-radius: 4px; }
+  .sk-tx { flex: 1; display: grid; gap: 6px; }
+  .sk-m { width: 40%; height: 8px; }
+
+  /* The answer reveals word by word once, when it lands */
+  .reveal .w { animation: wordin 220ms ease-out both; animation-delay: min(calc(var(--i) * 22ms), 700ms); }
+  @keyframes wordin { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .sk { animation: none; } .reveal .w { animation: none; } }
+  .srchead { margin: 0; padding: 6px 16px 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); }
+
+  /* Searched chips + trail */
   .read { margin: 0 16px 10px; }
-  .cap { font-size: 12px; line-height: 16px; color: var(--muted); margin-bottom: 6px; overflow-wrap: anywhere; }
-  .cap b { font-weight: 500; color: var(--text); }
-  .foldline { display: flex; align-items: center; gap: 8px; padding: 0 8px 8px 16px; }
-  .foldline .cap { margin: 0; flex: 1; min-width: 0; }
+  .chips { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; min-width: 0; }
+  .chips-k { flex: none; font-size: 12px; line-height: 22px; color: var(--muted); }
+  .chips ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 0 7px; border-radius: 11px; background: var(--ground); border: 1px solid var(--border); font-size: 12px; line-height: 16px; color: var(--text); overflow-wrap: anywhere; }
+  .chip svg { color: var(--muted); }
+  .foldline { display: flex; align-items: flex-start; gap: 8px; padding: 0 8px 8px 16px; }
+  .foldline .chips { margin: 0; flex: 1; }
   .srcbtn { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; }
   .srcbtn:hover { background: var(--ground); }
   .srcbtn[aria-expanded="true"] svg { transform: rotate(90deg); }
@@ -255,7 +274,7 @@ body {
   .axis .long { display: none; }
   .axis .short { display: inline; }
   .foldline { flex-wrap: wrap; }
-  .foldline .cap { flex: 1 1 100%; }
+  .foldline .chips { flex: 1 1 100%; }
   .foldline .srcbtn { margin-left: -8px; }
 }
 

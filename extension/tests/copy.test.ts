@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diagSummary, firstOpenSentence, formatCount, reasonText, syncAgoLabel } from '../lib/copy';
+import { diagSummary, firstOpenSentence, formatCount, provenanceText, reasonText, sourcesHeading, syncAgoLabel, writingStatus } from '../lib/copy';
 
 const TZ = 'America/Chicago';
 
@@ -41,3 +41,22 @@ describe('syncAgoLabel', () => {
     expect(syncAgoLabel(Date.parse('2026-11-02T03:14:00Z'), NOW, TZ)).toBe('Yesterday 9:14 PM');
   });
 });
+
+describe('how the answer was made', () => {
+  it('writingStatus counts the matches the model reads', () => {
+    expect(writingStatus(10)).toBe('Writing an answer from 10 matches…');
+    expect(writingStatus(1)).toBe('Writing an answer from 1 match…');
+  });
+  it('sourcesHeading: matches found, then how many the answer cites', () => {
+    expect(sourcesHeading(10, null)).toBe('10 matches');
+    expect(sourcesHeading(10, 2)).toBe('10 matches · 2 cited');
+    expect(sourcesHeading(1, 1)).toBe('1 match · 1 cited');
+  });
+  it('provenanceText: the local model, and the check on its sources', () => {
+    expect(provenanceText(2)).toBe('Written by the local model. Checked: both sources are in your history.');
+    expect(provenanceText(1)).toBe('Written by the local model. Checked: its source is in your history.');
+    expect(provenanceText(3)).toBe('Written by the local model. Checked: all 3 sources are in your history.');
+    expect(provenanceText(0)).toBe('Written by the local model from the matches below.');
+  });
+});
+

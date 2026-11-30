@@ -21,7 +21,7 @@ Bun, WXT 0.21, React 19, TypeScript 6, Tailwind CSS v4 (`@tailwindcss/vite`), `@
 | `lib/api/schema.d.ts` | **Generated** from `backend/openapi.json` by `bun run gen:api`. Do not edit by hand |
 | `lib/api/client.ts` | Typed fetch wrapper: `getHealth`, `postIngest`, `postAsk`, `postAnswer` → `ok \| offline \| rejected \| not_found \| aborted`; never throws |
 | `lib/zoned.ts`, `lib/timeLabel.ts` | Local calendar math in a named zone (DST-true days) and row/range/date labels |
-| `lib/readAs.ts`, `lib/copy.ts`, `lib/rows.ts`, `lib/answerText.ts` | "Read as" caption and diagnostics range, fixed panel copy, row title/domain/visibility, citation chips inside answer text |
+| `lib/searchChips.ts`, `lib/readAs.ts`, `lib/copy.ts`, `lib/rows.ts`, `lib/answerText.ts` | "Searched" chips (how the question was read), diagnostics range, fixed panel copy, row title/domain/visibility, citation chips inside answer text |
 | `lib/trail.ts` | Time trail layout: axis, tick merging, label anchoring |
 | `lib/noMatch.ts`, `lib/reask.ts` | The four no-match kinds and re-ask questions (time-rules phrases only) |
 | `lib/thread.ts`, `lib/composerKeys.ts` | Thread reducer (phases, folding, New chat + Undo, late replies ignored) and composer keys (IME-safe Enter) |

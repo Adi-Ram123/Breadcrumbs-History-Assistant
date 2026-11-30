@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Result } from '../lib/api/client';
-import { citedFirst, rowDomain, rowTitle, splitRows } from '../lib/rows';
+import { rowDomain, rowTitle, splitRows } from '../lib/rows';
 
 const r = (id: string) => ({ id, kind: 'visit', title: id, url: `https://example.com/${id}`, visit_time: '2026-11-01T12:00:00Z' }) as Result;
 const ten = Array.from({ length: 10 }, (_, i) => r(`r${i + 1}`));
@@ -24,31 +24,18 @@ describe('rowDomain never throws', () => {
   });
 });
 
-describe('splitRows', () => {
-  it('cited rows first, in rank order', () => {
-    const { visible, hidden } = splitRows(ten, ['r5', 'r2']);
-    expect(ids(visible)).toEqual(['r2', 'r5']);
-    expect(ids(hidden)).toEqual(['r1', 'r3', 'r4', 'r6', 'r7', 'r8', 'r9', 'r10']);
-  });
-  it('no citations shows the top 3', () => {
+describe('splitRows: rows stay in ranker order; nothing moves when the answer lands', () => {
+  it('before an answer, the top 3', () => {
     const { visible, hidden } = splitRows(ten, []);
     expect(ids(visible)).toEqual(['r1', 'r2', 'r3']);
     expect(hidden).toHaveLength(7);
   });
-  it('at most 3 cited rows show', () => {
-    const { visible, hidden } = splitRows(ten, ['r9', 'r1', 'r4', 'r7', 'r2']);
-    expect(ids(visible)).toEqual(['r1', 'r2', 'r4']);
-    expect(ids(hidden)).toEqual(['r3', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10']);
+  it('cited rows below the top 3 join the visible list, in rank order', () => {
+    const { visible, hidden } = splitRows(ten, ['r5', 'r2']);
+    expect(ids(visible)).toEqual(['r1', 'r2', 'r3', 'r5']);
+    expect(ids(hidden)).toEqual(['r4', 'r6', 'r7', 'r8', 'r9', 'r10']);
   });
-});
-
-describe('citedFirst', () => {
-  it('puts cited rows first in citation order, then the rest in rank order', () => {
-    expect(ids(citedFirst(ten, ['r5', 'r2']))).toEqual(['r5', 'r2', 'r1', 'r3', 'r4', 'r6', 'r7', 'r8', 'r9', 'r10']);
-  });
-  it('keeps rank order when nothing is cited and ignores unknown ids', () => {
-    expect(ids(citedFirst(ten, []))).toEqual(ids(ten));
-    expect(ids(citedFirst(ten, ['nope', 'r3']))[0]).toBe('r3');
-    expect(citedFirst(ten, ['nope', 'r3'])).toHaveLength(10);
+  it('unknown cited ids are ignored', () => {
+    expect(ids(splitRows(ten, ['nope']).visible)).toEqual(['r1', 'r2', 'r3']);
   });
 });
