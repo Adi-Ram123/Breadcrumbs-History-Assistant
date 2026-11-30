@@ -230,7 +230,9 @@ export interface components {
              * @default relevance
              * @enum {string}
              */
-            order: "recent" | "relevance";
+            order: "recent" | "oldest" | "frequent" | "relevance";
+            /** Site */
+            site?: string | null;
             time_range?: components["schemas"]["TimeRange"] | null;
             /** Topic */
             topic?: string | null;

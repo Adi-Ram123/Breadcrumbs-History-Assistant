@@ -393,10 +393,23 @@
             "default": "relevance",
             "enum": [
               "recent",
+              "oldest",
+              "frequent",
               "relevance"
             ],
             "title": "Order",
             "type": "string"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site"
           },
           "time_range": {
             "anyOf": [
