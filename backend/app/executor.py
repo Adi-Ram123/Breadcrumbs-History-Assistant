@@ -118,6 +118,14 @@ def site_of(url: str) -> str:
     return host[4:] if host.startswith("www.") else host
 
 
+def site_matches(url: str, site: str) -> bool:
+    """The parser's site names a whole domain ("reddit.com" matches old.reddit.com, not notreddit.com) or, ending
+    in ".", a name with any TLD ("amazon." matches amazon.co.uk, not notamazon.com). Never a raw substring:
+    "x.com" must not match dropbox.com."""
+    host = "." + site_of(url)
+    return ("." + site) in host if site.endswith(".") else host.endswith("." + site)
+
+
 def order_facts(
     conn: sqlite3.Connection, visit_time_ms: int, url: str, kind: str, now_ms: int, zone: ZoneInfo
 ) -> tuple[int, bool | None, int, int, int]:
@@ -245,9 +253,9 @@ def asked_coverage(rows: list[sqlite3.Row], by_meaning: list[sqlite3.Row], inten
         inside = sorted((r for r in rows if a <= r["visit_time_ms"] < b), key=lambda r: r["visit_time_ms"])
         out += _spread(inside, ASKED_SPREAD) + [r for r in by_meaning if a <= r["visit_time_ms"] < b][:ASKED_SPREAD]
     if intent.site:
-        on = [r for r in rows if intent.site in site_of(r["url"])]
+        on = [r for r in rows if site_matches(r["url"], intent.site)]
         out += sorted(on, key=lambda r: r["visit_time_ms"], reverse=True)[:ASKED_SITE] + \
-            [r for r in by_meaning if intent.site in site_of(r["url"])][:ASKED_SITE]
+            [r for r in by_meaning if site_matches(r["url"], intent.site)][:ASKED_SITE]
     return out
 
 
@@ -266,7 +274,7 @@ def asked_facts(conn: sqlite3.Connection, r: sqlite3.Row, intent: Intent | None,
             out["range_rank"] = count(a, t) + 1
             out["range_left"] = count(t + 1, min(b, now_ms + 1))
     if intent.site:
-        out["site_match"] = intent.site in site_of(r["url"])
+        out["site_match"] = site_matches(r["url"], intent.site)
     if intent.kind != "any":
         out["kind_match"] = r["kind"] == intent.kind
     return out
@@ -368,7 +376,7 @@ def execute(
     sql = "select * from entries" + (" where " + " and ".join(where) if where else "")
     rows = conn.execute(sql, args).fetchall()
     if intent.site and not soft:  # exact: a site the history never visited means no match, not a guess elsewhere
-        rows = [r for r in rows if intent.site in site_of(r["url"])]
+        rows = [r for r in rows if site_matches(r["url"], intent.site)]
     if not rows and not soft and reranker is not None and question and (intent.time_range or intent.site or intent.kind != "any"):
         # the parser's exact filters matched nothing (a misread time or site): let the reranker weigh the whole
         # question instead, with the parse as soft hints, rather than answer from a filter that may be wrong

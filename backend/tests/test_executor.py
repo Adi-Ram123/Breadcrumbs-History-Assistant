@@ -96,3 +96,15 @@ def test_recent_order_collapses_runs_of_the_same_page(tmp_path):
     ids = upsert_entries(c, ents, FakeEmbedder())
     results = execute(c, Intent(kind="visit", order="recent"), FakeEmbedder(), "America/Chicago")
     assert [r.id for r in results] == [ids[4], ids[5]]  # newest of the run, then the other page
+
+
+def test_site_matches_whole_domains_not_substrings(conn):
+    t = DAY_START + timedelta(hours=9)
+    urls = ["https://x.com/a", "https://www.dropbox.com/b", "https://box.com/c",  # "x.com" must match only the first
+            "https://old.reddit.com/r/x", "https://notreddit.com/d",  # "reddit.com": subdomains yes, lookalikes no
+            "https://www.amazon.co.uk/e", "https://notamazon.com/f"]  # "amazon." (any TLD): label boundary only
+    upsert_entries(conn, [visit(u, u, t + timedelta(minutes=20 * i)) for i, u in enumerate(urls)], FakeEmbedder())
+    hits = lambda site: sorted(r.url for r in execute(conn, Intent(kind="visit", site=site, order="recent"), FakeEmbedder(), TZ))  # noqa: E731
+    assert hits("x.com") == ["https://x.com/a"]
+    assert hits("reddit.com") == ["https://old.reddit.com/r/x"]
+    assert hits("amazon.") == ["https://www.amazon.co.uk/e"]
