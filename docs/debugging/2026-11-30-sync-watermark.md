@@ -1,6 +1,6 @@
 # Debugging story: "Sync history now" stuck on Nov 3
 
-- **Date:** 2026-11-30. **Area:** extension history sync (Daniel). **Fix:** commit `32d12d6`.
+- **Date:** 2026-11-30. **Area:** extension history sync (Daniel). **Fix:** commit `3984472`.
 - **Evidence scripts:** `scripts/debug/sync_replay.py`, `scripts/debug/time_ingest.py`. They print counts only, no history.
 
 ## Symptom
